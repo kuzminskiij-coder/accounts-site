@@ -27,8 +27,15 @@ if not secret_key:
 
 # Некоторые PostgreSQL-провайдеры выдают URL со старой схемой postgres://.
 database_url = os.getenv("DATABASE_URL", "sqlite:///accounts.db")
-if database_url.startswith("postgres://"):
-    database_url = "postgresql://" + database_url[len("postgres://"):]
+
+if database_url.startswith("postgresql://"):
+    database_url = database_url.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1,
+    )
+
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 
 app.config["SECRET_KEY"] = secret_key
 app.config["SQLALCHEMY_DATABASE_URI"] = database_url
