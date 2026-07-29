@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+service-account.json
+instance/
+*.db
+.DS_Store

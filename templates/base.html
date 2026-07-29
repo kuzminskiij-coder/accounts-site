@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "Accounts Panel" }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark">AP</span>
+      <div>
+        <strong>Accounts Panel</strong>
+        <small>Панель управления</small>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <a class="side-link" href="{{ url_for('dashboard') }}">
+        <span class="nav-icon">⌂</span><span>Главная</span>
+      </a>
+
+      <details class="nav-group" open>
+        <summary><span><span class="nav-icon">▦</span>Таблицы</span><span class="chevron">⌄</span></summary>
+        <div class="nav-group-body">
+          {% for menu_owner in nav_owners %}
+          <details class="owner-group" data-owner="{{ menu_owner }}"
+                   {% if owner is defined and owner == menu_owner %}open{% endif %}>
+            <summary>
+              <span class="owner-title">{{ menu_owner }}</span>
+              <span class="chevron">⌄</span>
+            </summary>
+            <div class="owner-links">
+              {% for menu_server in nav_servers %}
+              <a href="{{ url_for('table', owner=menu_owner, server=menu_server) }}"
+                 {% if owner is defined and server is defined and owner == menu_owner and server == menu_server %}class="active"{% endif %}>
+                {{ menu_server }}
+              </a>
+              {% endfor %}
+            </div>
+          </details>
+          {% endfor %}
+        </div>
+      </details>
+
+      <details class="nav-group">
+        <summary><span><span class="nav-icon">⚙</span>Скрипты</span><span class="chevron">⌄</span></summary>
+        <div class="nav-group-body placeholder-links">
+          <span>Скрипт 1 <b>скоро</b></span>
+          <span>Скрипт 2 <b>скоро</b></span>
+          <span>Добавить раздел</span>
+        </div>
+      </details>
+
+      {% if current_user.role == 'admin' %}
+      <details class="nav-group">
+        <summary><span><span class="nav-icon">♙</span>Администрирование</span><span class="chevron">⌄</span></summary>
+        <div class="nav-group-body owner-links">
+          <a href="{{ url_for('admin_users') }}">Пользователи</a>
+          <a href="{{ url_for('admin_sync') }}">Google-синхронизация</a>
+        </div>
+      </details>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="avatar">{{ current_user.login[:1]|upper }}</div>
+      <div class="user-copy">
+        <strong>{{ current_user.login }}</strong>
+        <small>{{ current_user.role }}</small>
+      </div>
+      <a title="Выйти" href="{{ url_for('logout') }}">↪</a>
+    </div>
+  </aside>
+
+  <section class="main-area">
+    <header class="mobile-topbar">
+      <button class="menu-toggle" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <strong>Accounts Panel</strong>
+    </header>
+    <main class="container">
+{% else %}
+    <main class="container auth-container">
+{% endif %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+{% if current_user.is_authenticated %}
+  </section>
+</div>
+{% endif %}
+<script>
+  // Вложенное меню таблиц: при нажатии на Stitch/Jasper/Ross
+  // раскрывается отдельный список RP2–RP5. Одновременно открыт один владелец.
+  document.querySelectorAll('.owner-group').forEach((group) => {
+    group.addEventListener('toggle', () => {
+      if (!group.open) return;
+      document.querySelectorAll('.owner-group').forEach((other) => {
+        if (other !== group) other.open = false;
+      });
+    });
+  });
+</script>
+</body>
+</html>

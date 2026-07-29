@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero-panel">
+  <div>
+    <span class="eyebrow">Рабочая панель</span>
+    <h1>Управление аккаунтами</h1>
+    <p>Выберите владельца и сервер в раскрывающемся меню «Таблицы» слева.</p>
+  </div>
+  <div class="hero-badge">{{ current_user.role }}</div>
+</div>
+
+<div class="dashboard-grid">
+  <section class="info-card">
+    <span class="card-icon">▦</span>
+    <h2>Таблицы</h2>
+    <p>RP2, RP3, RP4 и RP5 теперь находятся в компактном открывающемся меню.</p>
+  </section>
+  <section class="info-card">
+    <span class="card-icon">⚙</span>
+    <h2>Скрипты</h2>
+    <p>В левом столбце уже предусмотрен отдельный раздел для будущих скриптов и инструментов.</p>
+  </section>
+  <section class="info-card">
+    <span class="card-icon">↻</span>
+    <h2>Синхронизация</h2>
+    <p>Внутри каждой таблицы остаётся кнопка импорта данных из Google Таблиц.</p>
+  </section>
+</div>
+{% endblock %}
