@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Google Sheets · {{ owner }}{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>Google Sheets: {{ owner }}</h1>
+  <p>Укажите ID отдельной таблицы владельца. Внутри неё должны быть листы RP2, RP3, RP4 и RP5.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <label>{{ form.spreadsheet_id.label }}{{ form.spreadsheet_id() }}</label>
+    {{ form.submit(class_="primary") }}
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Accounts Site{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">Accounts</div>
+    <nav>
+      <div class="nav-title">Таблицы</div>
+      {% set current_owner = owner|default('') %}
+      {% for item_owner in ['Stitch','Jasper','Ross'] %}
+        <details {% if current_owner == item_owner %}open{% endif %}>
+          <summary>{{ item_owner }}</summary>
+          <div class="submenu">
+            {% for rp in ['RP2','RP3','RP4','RP5'] %}
+              <a class="{% if current_owner == item_owner and table_name|default('') == rp %}active{% endif %}"
+                 href="{{ url_for('main.table', owner=item_owner, table_name=rp) }}">{{ rp }}</a>
+            {% endfor %}
+          </div>
+        </details>
+      {% endfor %}
+
+      {% if current_user.is_admin() %}
+        <div class="nav-title top-gap">Администрирование</div>
+        <a href="{{ url_for('admin.users') }}">Пользователи</a>
+        {% for item_owner in ['Stitch','Jasper','Ross'] %}
+          <a href="{{ url_for('admin.sheet', owner=item_owner) }}">Google: {{ item_owner }}</a>
+        {% endfor %}
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>{{ current_user.username }} · {{ current_user.role }}</div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button" type="submit">Выйти</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="content">
+{% else %}
+  <main class="auth-content">
+{% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+{% if current_user.is_authenticated %}</div>{% endif %}
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <label>{{ form.username.label }}{{ form.username() }}</label>
+    <label>{{ form.password.label }}{{ form.password() }}<small>Оставьте пустым, чтобы не менять.</small></label>
+    <label>{{ form.role.label }}{{ form.role() }}</label>
+    <label class="checkbox">{{ form.is_active_user() }} {{ form.is_active_user.label.text }}</label>
+    {{ form.submit(class_="primary") }}
+  </form>
+</div>
+{% endblock %}

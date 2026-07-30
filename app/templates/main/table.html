@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ owner }} · {{ table_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ owner }} / {{ table_name }}</h1>
+    <p>{{ accounts|length }} записей</p>
+  </div>
+  {% if current_user.can_edit() %}
+  <div class="actions">
+    <a class="button primary" href="{{ url_for('main.create_account', owner=owner, table_name=table_name) }}">Добавить</a>
+    <form method="post" action="{{ url_for('main.sync_import', owner=owner, table_name=table_name) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Импорт Google</button>
+    </form>
+    <form method="post" action="{{ url_for('main.sync_export', owner=owner, table_name=table_name) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Экспорт Google</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<form class="search" method="get">
+  <input name="q" value="{{ search }}" placeholder="Поиск...">
+  <button type="submit">Найти</button>
+</form>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>ID</th><th>Логин</th><th>Пароль</th><th>Email</th><th>Статус</th><th>Примечание</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for item in accounts %}
+    <tr>
+      <td>{{ item.id }}</td>
+      <td>{{ item.login }}</td>
+      <td>{{ item.password }}</td>
+      <td>{{ item.email }}</td>
+      <td>{{ item.status }}</td>
+      <td>{{ item.note }}</td>
+      <td class="row-actions">
+        {% if current_user.can_edit() %}
+          <a href="{{ url_for('main.edit_account', account_id=item.id) }}">Изменить</a>
+          <form method="post" action="{{ url_for('main.delete_account', account_id=item.id) }}" onsubmit="return confirm('Удалить запись?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="danger-link" type="submit">Удалить</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">Записей нет</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

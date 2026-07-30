@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Пользователи</h1>
+  <a class="button primary" href="{{ url_for('admin.create_user') }}">Добавить</a>
+</div>
+<table>
+  <thead><tr><th>Логин</th><th>Роль</th><th>Активен</th><th></th></tr></thead>
+  <tbody>
+  {% for user in users %}
+    <tr>
+      <td>{{ user.username }}</td>
+      <td>{{ user.role }}</td>
+      <td>{{ "Да" if user.is_active_user else "Нет" }}</td>
+      <td><a href="{{ url_for('admin.edit_user', user_id=user.id) }}">Изменить</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
